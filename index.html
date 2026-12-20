@@ -5,11 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="miguepollo · Desarrollador con base sólida en Python y Linux. IA en local, Home Assistant, Machine Learning y Testing/QA.">
 <title>miguepollo · Desarrollador Python &amp; Linux</title>
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://miguepollo.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="miguepollo">
+<meta property="og:locale" content="es_ES">
+<meta property="og:url" content="https://miguepollo.github.io/">
+<meta property="og:title" content="miguepollo · Desarrollador Python &amp; Linux">
+<meta property="og:description" content="miguepollo · Desarrollador con base sólida en Python y Linux. IA en local, Home Assistant, Machine Learning y Testing/QA.">
+<meta name="twitter:card" content="summary">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -62,7 +71,7 @@
       <h2 data-i18n="skills.title">Habilidades</h2>
       <p class="section-sub" data-i18n="skills.sub">Lo que hago día a día, de punta a punta.</p>
     </header>
-    <div class="skills-grid" id="skillsGrid"></div>
+    <div class="skills-grid" id="skillsGrid"><noscript><p class="noscript-msg">Activa JavaScript para ver las habilidades · Enable JavaScript to see skills</p></noscript></div>
   </section>
 
   <!-- PROYECTOS -->
@@ -72,7 +81,7 @@
       <p class="section-sub" data-i18n="projects.sub">Mis proyectos importantes en GitHub, nada de librerías 😉</p>
     </header>
     <div class="filters reveal" id="filters"></div>
-    <div class="projects-grid" id="projectsGrid"></div>
+    <div class="projects-grid" id="projectsGrid"><noscript><p class="noscript-msg">Activa JavaScript para ver los proyectos · Enable JavaScript to see projects</p></noscript></div>
     <div class="load-more-wrap reveal">
       <button id="loadMore" class="btn btn-ghost">
         <i id="loadMoreIcon" class="fa-solid fa-rotate"></i>
@@ -98,7 +107,7 @@ const translations = {
   es: {
     metaTitle: 'miguepollo · Desarrollador Python & Linux',
     metaDesc: 'miguepollo · Desarrollador con base sólida en Python y Linux. IA en local, Home Assistant, Machine Learning y Testing/QA.',
-    nav: { inicio: 'Inicio', habilidades: 'Habilidades', proyectos: 'Proyectos', github: 'GitHub' },
+    nav: { inicio: 'Inicio', habilidades: 'Habilidades', proyectos: 'Proyectos', github: 'GitHub', menuOpen: 'Abrir menú', menuClose: 'Cerrar menú' },
     hero: {
       greet: 'Hola, soy',
       desc: 'Desarrollador con base sólida en <strong>Python</strong> y <strong>Linux</strong>. Levanto servidores, automatizo tareas con scripts e integro APIs. Además trabajo con <strong>IA en local</strong> (llama.cpp, Ollama), <strong>Home Assistant</strong>, <strong>Machine Learning</strong> y <strong>Testing / QA</strong>.',
@@ -142,7 +151,7 @@ const translations = {
   en: {
     metaTitle: 'miguepollo · Python & Linux Developer',
     metaDesc: 'miguepollo · Developer with a solid foundation in Python and Linux. Local AI, Home Assistant, Machine Learning and Testing/QA.',
-    nav: { inicio: 'Home', habilidades: 'Skills', proyectos: 'Projects', github: 'GitHub' },
+    nav: { inicio: 'Home', habilidades: 'Skills', proyectos: 'Projects', github: 'GitHub', menuOpen: 'Open menu', menuClose: 'Close menu' },
     hero: {
       greet: 'Hi, I am',
       desc: 'Developer with a solid foundation in <strong>Python</strong> and <strong>Linux</strong>. I set up servers, automate tasks with scripts and integrate APIs. I also work with <strong>local AI</strong> (llama.cpp, Ollama), <strong>Home Assistant</strong>, <strong>Machine Learning</strong> and <strong>Testing / QA</strong>.',
@@ -213,12 +222,14 @@ const nav = document.querySelector('.nav');
 navToggle.addEventListener('click', () => {
   const open = navLinksEl.classList.toggle('open');
   navToggle.setAttribute('aria-expanded', String(open));
+  navToggle.setAttribute('aria-label', t(open ? 'nav.menuClose' : 'nav.menuOpen'));
   navToggle.querySelector('i').className = open ? 'fa-solid fa-xmark' : 'fa-solid fa-bars';
 });
 
 navLinksEl.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
   navLinksEl.classList.remove('open');
   navToggle.setAttribute('aria-expanded', 'false');
+  navToggle.setAttribute('aria-label', t('nav.menuOpen'));
   navToggle.querySelector('i').className = 'fa-solid fa-bars';
 }));
 
@@ -241,6 +252,7 @@ window.addEventListener('scroll', onScroll);
 onScroll();
 
 /* ---------- Fondo de estrellas ---------- */
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas = document.getElementById('stars');
 const ctx = canvas.getContext('2d');
 const starColors = ['255,255,255', '173,216,230', '221,214,254'];
@@ -276,9 +288,9 @@ function drawStars() {
     ctx.fillStyle = 'rgba(' + starColors[s.hue] + ',' + a + ')';
     ctx.fill();
   }
-  requestAnimationFrame(drawStars);
+  if (!reduceMotion) requestAnimationFrame(drawStars);
 }
-window.addEventListener('resize', resizeStars);
+window.addEventListener('resize', () => { resizeStars(); if (reduceMotion) drawStars(); });
 resizeStars();
 drawStars();
 
@@ -398,11 +410,13 @@ const projects = [
     url: 'https://github.com/miguepollo/esptone' }
 ];
 
+let activeFilter = 'all';
+
 function renderFilters() {
   const f = document.getElementById('filters');
   const labels = t('projects.filters');
   f.innerHTML = Object.entries(labels).map(([k, label]) =>
-    '<button class="chip' + (k === 'all' ? ' active' : '') + '" data-f="' + k + '">' + label + '</button>'
+    '<button class="chip' + (k === activeFilter ? ' active' : '') + '" data-f="' + k + '">' + label + '</button>'
   ).join('');
   f.onclick = e => {
     const chip = e.target.closest('.chip');
@@ -414,6 +428,7 @@ function renderFilters() {
 }
 
 function filterProjects(cat) {
+  activeFilter = cat;
   document.querySelectorAll('.project-card').forEach(card => {
     const show = cat === 'all' || card.dataset.cat === cat;
     card.style.display = show ? '' : 'none';
@@ -511,6 +526,7 @@ function renderStaticTexts() {
   else if (reposStatus === 'error') loadMoreText.textContent = t('projects.error');
   document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
   document.getElementById('langToggleText').textContent = currentLang === 'es' ? 'EN' : 'ES';
+  navToggle.setAttribute('aria-label', t(navLinksEl.classList.contains('open') ? 'nav.menuClose' : 'nav.menuOpen'));
 }
 
 function renderSkills() {
@@ -532,6 +548,7 @@ function applyLang() {
   renderSkills();
   renderFilters();
   renderProjects();
+  filterProjects(activeFilter);
 }
 
 document.getElementById('langToggle').addEventListener('click', () => {

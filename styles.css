@@ -26,6 +26,11 @@ body {
 
 ::selection { background: rgba(34, 211, 238, 0.25); }
 
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
 /* ---------- Fondo ---------- */
 #stars {
   position: fixed;
@@ -574,6 +579,13 @@ body {
 
 .reveal.visible, .project-card.visible { opacity: 1; }
 
+.noscript-msg {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--muted);
+  padding: 20px 0;
+}
+
 /* ---------- Footer ---------- */
 .footer {
   border-top: 1px solid var(--border);
@@ -695,4 +707,13 @@ body {
   .hero-stats { gap: 18px; }
 
   .extra-list li { max-width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
