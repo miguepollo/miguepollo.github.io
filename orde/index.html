@@ -22,9 +22,9 @@ button:focus-visible{outline:2px solid #22d3ee;outline-offset:3px}
 #yes{background:linear-gradient(90deg,#22d3ee,#34d399);color:#04121a;transition:transform .2s}
 #yes:hover{transform:scale(1.08)}
 #no{background:#171b26;color:#e6e8ef;border-color:rgba(255,255,255,.18)}
-#no.fled{position:fixed;z-index:10;transition:left .18s ease-out,top .18s ease-out}
+#no.fled{position:fixed;z-index:10}
 [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){#no.fled,#yes{transition:none}}
+@media (prefers-reduced-motion:reduce){#yes{transition:none}}
 </style>
 </head>
 <body>
@@ -70,7 +70,6 @@ function flee(x, y) {
     no.style.top = start.top + 'px';
     no.classList.add('fled');
     no.textContent = 'nooooooooo';
-    no.offsetWidth; // fuerza el repintado para que se anime el primer salto
   }
 
   const w = no.offsetWidth;
