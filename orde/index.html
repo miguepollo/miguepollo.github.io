@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿Puedo llevar el ordenador?</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000;color:#e6e8ef;font-family:'Inter',system-ui,sans-serif;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;overflow:hidden;text-align:center;padding:20px}
+main{max-width:640px}
+.emoji{font-size:4rem;line-height:1;margin-bottom:18px}
+h1{font-family:'Space Grotesk',system-ui,sans-serif;font-size:clamp(2rem,7vw,3.4rem);line-height:1.2;margin-bottom:40px;background:linear-gradient(90deg,#22d3ee,#a78bfa 55%,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.buttons{display:flex;gap:28px;justify-content:center;align-items:center;min-height:60px}
+button{font:600 1.2rem 'Inter',system-ui,sans-serif;padding:15px 44px;border-radius:999px;border:1px solid transparent;cursor:pointer;white-space:nowrap;touch-action:none}
+button:focus-visible{outline:2px solid #22d3ee;outline-offset:3px}
+#yes{background:linear-gradient(90deg,#22d3ee,#34d399);color:#04121a;transition:transform .2s}
+#yes:hover{transform:scale(1.08)}
+#no{background:#171b26;color:#e6e8ef;border-color:rgba(255,255,255,.18)}
+#no.fled{position:fixed;z-index:10;transition:left .18s ease-out,top .18s ease-out}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){#no.fled,#yes{transition:none}}
+</style>
+</head>
+<body>
+
+<main>
+  <div class="emoji" id="emoji" aria-hidden="true">💻</div>
+  <h1 id="question" aria-live="polite">¿Puedo llevar el ordenador?</h1>
+  <div class="buttons" id="buttons">
+    <button type="button" id="yes">Sí</button>
+    <button type="button" id="no">No</button>
+  </div>
+</main>
+
+<script>
+'use strict';
+
+const yes = document.getElementById('yes');
+const no = document.getElementById('no');
+const DANGER = 90;   // px alrededor del botón "No" que lo hacen huir
+const MARGIN = 12;   // separación mínima con los bordes de la pantalla
+let answered = false;
+
+// Distancia de un punto al borde de un rectángulo (0 si está dentro)
+function distance(x, y, r) {
+  return Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+}
+
+function overlaps(a, b) {
+  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+}
+
+function flee(x, y) {
+  if (answered) return;
+
+  if (!no.classList.contains('fled')) {
+    const start = no.getBoundingClientRect();
+    // un hueco invisible del mismo tamaño para que el "Sí" no se mueva
+    const gap = document.createElement('span');
+    gap.style.width = start.width + 'px';
+    gap.style.height = start.height + 'px';
+    no.after(gap);
+    no.style.left = start.left + 'px';
+    no.style.top = start.top + 'px';
+    no.classList.add('fled');
+    no.textContent = 'nooooooooo';
+    no.offsetWidth; // fuerza el repintado para que se anime el primer salto
+  }
+
+  const w = no.offsetWidth;
+  const h = no.offsetHeight;
+  const maxX = Math.max(MARGIN, document.documentElement.clientWidth - w - MARGIN);
+  const maxY = Math.max(MARGIN, document.documentElement.clientHeight - h - MARGIN);
+  const keepClear = yes.getBoundingClientRect();
+  let best = null;
+
+  for (let i = 0; i < 40; i++) {
+    const left = MARGIN + Math.random() * (maxX - MARGIN);
+    const top = MARGIN + Math.random() * (maxY - MARGIN);
+    const rect = { left, top, right: left + w, bottom: top + h };
+    if (overlaps(rect, keepClear)) continue;
+    const d = distance(x, y, rect);
+    if (!best || d > best.d) best = { left, top, d };
+    if (d > DANGER * 1.5) break;
+  }
+
+  if (best) {
+    no.style.left = best.left + 'px';
+    no.style.top = best.top + 'px';
+  }
+}
+
+function watch(e) {
+  if (distance(e.clientX, e.clientY, no.getBoundingClientRect()) < DANGER) {
+    flee(e.clientX, e.clientY);
+  }
+}
+
+// ratón, y dedo en móvil
+document.addEventListener('pointermove', watch);
+document.addEventListener('pointerdown', watch);
+
+// tampoco vale con el teclado
+function fleeFromButton() {
+  const r = no.getBoundingClientRect();
+  flee(r.left + r.width / 2, r.top + r.height / 2);
+  yes.focus();
+}
+no.addEventListener('focus', fleeFromButton);
+no.addEventListener('click', fleeFromButton);
+
+window.addEventListener('resize', () => {
+  if (no.classList.contains('fled')) flee(-999, -999);
+});
+
+yes.addEventListener('click', () => {
+  answered = true;
+  document.getElementById('emoji').textContent = '🎉';
+  document.getElementById('question').textContent = '¡Bieeeeeen! 🥳';
+  document.getElementById('buttons').hidden = true;
+  no.hidden = true;
+});
+</script>
+</body>
+</html>
